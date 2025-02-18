@@ -8,7 +8,13 @@
 module Main (main) where
 
 import System.Exit (exitWith, ExitCode(ExitFailure))
+import System.Environment (getArgs)
+import Conf (getOpts, defaultConf)
 
 main :: IO ()
-main = exitWith (ExitFailure 84)
-
+main = do
+    args <- getArgs
+    let pConf = getOpts defaultConf args
+    case pConf of
+        Just conf -> putStrLn $ show conf
+        Nothing -> exitWith (ExitFailure 84)
