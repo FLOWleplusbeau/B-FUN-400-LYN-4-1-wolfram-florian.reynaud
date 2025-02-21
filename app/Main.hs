@@ -17,5 +17,5 @@ main = do
     args <- getArgs
     let pConf = getOpts defaultConf args
     case pConf of
-        Just conf -> display 20 (wolfram (repeat Dead ++ [Alive] ++ repeat Dead))
+        Just conf -> display conf (wolfram conf)
         Nothing -> exitWith (ExitFailure 84)

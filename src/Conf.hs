@@ -5,7 +5,7 @@
 -- conf
 -}
 
-module Conf (defaultConf, getOpts, Conf) where
+module Conf (defaultConf, getOpts, Conf, getRule, getStart, getLines, getWindow, getMove) where
 
 import Text.Read (readMaybe)
 
@@ -56,13 +56,37 @@ validate conf = case isValid of
                 && validateWindow (window conf)
                 && validateMove (move conf)
 
+getRule :: Conf -> Int
+getRule conf = case rule conf of
+                Just x -> x
+                Nothing -> 0
+
+getStart :: Conf -> Int
+getStart conf = case start conf of
+                Just x -> x
+                Nothing -> 0
+
+getLines :: Conf -> Int
+getLines conf = case c_lines conf of
+                Just x -> x
+                Nothing -> 0
+
+getWindow :: Conf -> Int
+getWindow conf = case window conf of
+                Just x -> x
+                Nothing -> 0
+
+getMove :: Conf -> Int
+getMove conf = case move conf of
+                Just x -> x
+                Nothing -> 0
 
 getOpts :: Conf -> [String] -> Maybe Conf
 getOpts conf (x1:x2:xs) = case x1 of
-    "-rule"     -> getOpts (conf {rule = readMaybe x2}) xs
-    "-start"    -> getOpts (conf {start = readMaybe x2}) xs
-    "-lines"    -> getOpts (conf {c_lines = readMaybe x2}) xs
-    "-window"   -> getOpts (conf {window = readMaybe x2}) xs
-    "-move"     -> getOpts (conf {move = readMaybe x2}) xs
+    "--rule"     -> getOpts (conf {rule = readMaybe x2}) xs
+    "--start"    -> getOpts (conf {start = readMaybe x2}) xs
+    "--lines"    -> getOpts (conf {c_lines = readMaybe x2}) xs
+    "--window"   -> getOpts (conf {window = readMaybe x2}) xs
+    "--move"     -> getOpts (conf {move = readMaybe x2}) xs
     _           -> getOpts conf xs
 getOpts conf _ = validate conf
