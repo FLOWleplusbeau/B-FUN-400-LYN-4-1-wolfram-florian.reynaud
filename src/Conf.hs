@@ -5,7 +5,7 @@
 -- conf
 -}
 
-module Conf (defaultConf, getOpts) where
+module Conf (defaultConf, getOpts, Conf) where
 
 import Text.Read (readMaybe)
 

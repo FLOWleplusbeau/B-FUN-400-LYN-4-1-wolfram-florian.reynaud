@@ -26,6 +26,7 @@ source-repository head
 library
   exposed-modules:
       Conf
+      Wolfram
   other-modules:
       Paths_wolfram
   autogen-modules:
