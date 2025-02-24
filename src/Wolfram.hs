@@ -1,3 +1,10 @@
+{-
+-- EPITECH PROJECT, 2025
+-- B-FUN-400-LYN-4-1-wolfram-florian.reynaud
+-- File description:
+-- wolfram
+-}
+
 module Wolfram (wolfram, display) where
 import Data.Bits (testBit)
 import Conf (Conf, getRule, getLines, getWindow, getStart)
@@ -31,12 +38,9 @@ generateL rule (r:c:l:xs) = applyRule rule (l, c, r) : generateL rule (c:l:xs)
 generateL _ _ = []
 
 nextGen :: Int -> Gen -> Gen
-nextGen rule (Gen left right) =
-    let (l:ls) = left
-        (r:rs) = right
-        newLeft = generateL rule (r:l:ls)
-        newRight = generateR rule (l:r:rs)
-    in Gen newLeft newRight
+nextGen rule (Gen left right) = case (left, right) of
+    (l:ls, r:rs) -> Gen (generateL rule (r:l:ls)) (generateR rule (l:r:rs))
+    _ -> Gen [] []
 
 firstGen :: Gen
 firstGen = Gen (repeat Dead) (Alive : repeat Dead)
@@ -45,8 +49,9 @@ wolfram :: Conf -> [Gen]
 wolfram conf = iterate (nextGen $ getRule conf) firstGen
 
 printGen :: Int -> Gen -> IO ()
--- printGen width (Gen left right) = putStrLn $ show ((reverse $ take 10 left) ++ (take 10 right))
-printGen width (Gen left right) = putStrLn $ concat $ map show $ (reverse $ take (width `div` 2) left) ++ (take (width `div` 2) right)
+printGen width (Gen left right) = putStrLn $ concat $
+    map show $
+    (reverse $ take (width `div` 2) left) ++ (take (width `div` 2) right)
 
 display :: Conf -> [Gen] -> IO ()
 display conf gens =
