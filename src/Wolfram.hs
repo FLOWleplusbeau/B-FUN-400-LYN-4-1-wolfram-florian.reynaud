@@ -8,6 +8,8 @@ instance Show Cell where
     show Alive = "*"
     show Dead = " "
 
+data Gen = Gen [Cell] [Cell]
+
 cellValue :: Cell -> Int
 cellValue Alive = 1
 cellValue Dead = 0
@@ -20,23 +22,29 @@ applyRule rule nhood = case testBit rule (neighborhoodToIndex nhood) of
     True -> Alive
     False -> Dead
 
-nextGen :: Int -> [Cell] -> [Cell]
-nextGen rule cells =
-    zipWith3 (\l c r -> applyRule rule (l,c,r))
-        (Dead : cells)
-        cells
-        (drop 1 cells ++ [Dead])
+generate :: Int -> [Cell] -> [Cell]
+generate rule (l:c:r:xs) = applyRule rule (l, c, r) : generate rule (c:r:xs)
+generate _ _ = []
 
-firstGen :: [Cell]
-firstGen = Alive : repeat Dead
+nextGen :: Int -> Gen -> Gen
+nextGen rule (Gen left right) =
+    let (l:ls) = left
+        (r:rs) = right
+        newLeft = generate rule (reverse (r:l:ls))
+        newRight = generate rule (l:r:rs)
+    in Gen newLeft newRight
 
-wolfram :: Conf -> [[Cell]]
+firstGen :: Gen
+firstGen = Gen (repeat Dead) (Alive : repeat Dead)
+
+wolfram :: Conf -> [Gen]
 wolfram conf = iterate (nextGen $ getRule conf) firstGen
 
-printRow :: Int -> [Cell] -> IO ()
-printRow width cells = putStrLn $ take width (concatMap show cells)
+printGen :: Int -> Gen -> IO ()
+-- printGen width (Gen left right) = putStrLn $ show ((reverse $ take 10 left) ++ (take 10 right))
+printGen width (Gen left right) = putStrLn $ concat $ map show $ (reverse $ take (width `div` 2) left) ++ (take (width `div` 2) right)
 
-display :: Conf -> [[Cell]] -> IO ()
-display conf cells = do
-    let rows = take (getLines conf) $ drop (getStart conf) cells
-    mapM_ (printRow (getWindow conf)) rows
+display :: Conf -> [Gen] -> IO ()
+display conf gens =
+    let takeGens = take (getLines conf) $ drop (getStart conf) gens
+    in mapM_ (printGen (getWindow conf)) takeGens
