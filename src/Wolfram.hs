@@ -7,7 +7,7 @@
 
 module Wolfram (wolfram, display) where
 import Data.Bits (testBit)
-import Conf (Conf, getRule, getLines, getWindow, getStart)
+import Conf (Conf, getRule, getLines, getWindow, getStart, getMove)
 
 data Cell = Alive | Dead deriving (Eq)
 
@@ -48,12 +48,13 @@ firstGen = Gen (repeat Dead) (Alive : repeat Dead)
 wolfram :: Conf -> [Gen]
 wolfram conf = iterate (nextGen $ getRule conf) firstGen
 
-printGen :: Int -> Gen -> IO ()
-printGen width (Gen left right) = putStrLn $ concat $
-    map show $
-    (reverse $ take (width `div` 2) left) ++ (take (width `div` 2) right)
+printGen :: Int -> Int -> Gen -> IO ()
+printGen width move (Gen left right) =
+    let leftString = reverse $ take (width `div` 2 + move) left
+        rightString = take (width `div` 2 - move) right
+    in putStrLn $ concat $ map show $ leftString ++ rightString
 
 display :: Conf -> [Gen] -> IO ()
 display conf gens =
     let takeGens = take (getLines conf) $ drop (getStart conf) gens
-    in mapM_ (printGen (getWindow conf)) takeGens
+    in mapM_ (printGen (getWindow conf) (getMove conf)) takeGens
