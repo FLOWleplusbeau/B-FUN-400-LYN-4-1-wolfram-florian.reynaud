@@ -56,5 +56,7 @@ printGen width move (Gen left right) =
 
 display :: Conf -> [Gen] -> IO ()
 display conf gens =
-    let takeGens = take (getLines conf) $ drop (getStart conf) gens
+    let takeGens = case getLines conf of
+            Just n -> take n $ drop (getStart conf) gens
+            Nothing -> drop (getStart conf) gens
     in mapM_ (printGen (getWindow conf) (getMove conf)) takeGens

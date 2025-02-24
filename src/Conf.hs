@@ -66,10 +66,8 @@ getStart conf = case start conf of
                 Just x -> x
                 Nothing -> 0
 
-getLines :: Conf -> Int
-getLines conf = case c_lines conf of
-                Just x -> x
-                Nothing -> 0
+getLines :: Conf -> Maybe Int
+getLines conf = c_lines conf
 
 getWindow :: Conf -> Int
 getWindow conf = case window conf of
