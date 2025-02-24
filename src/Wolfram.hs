@@ -22,16 +22,20 @@ applyRule rule nhood = case testBit rule (neighborhoodToIndex nhood) of
     True -> Alive
     False -> Dead
 
-generate :: Int -> [Cell] -> [Cell]
-generate rule (l:c:r:xs) = applyRule rule (l, c, r) : generate rule (c:r:xs)
-generate _ _ = []
+generateR :: Int -> [Cell] -> [Cell]
+generateR rule (l:c:r:xs) = applyRule rule (l, c, r) : generateR rule (c:r:xs)
+generateR _ _ = []
+
+generateL :: Int -> [Cell] -> [Cell]
+generateL rule (r:c:l:xs) = applyRule rule (l, c, r) : generateL rule (c:l:xs)
+generateL _ _ = []
 
 nextGen :: Int -> Gen -> Gen
 nextGen rule (Gen left right) =
     let (l:ls) = left
         (r:rs) = right
-        newLeft = generate rule (reverse (r:l:ls))
-        newRight = generate rule (l:r:rs)
+        newLeft = generateL rule (r:l:ls)
+        newRight = generateR rule (l:r:rs)
     in Gen newLeft newRight
 
 firstGen :: Gen
